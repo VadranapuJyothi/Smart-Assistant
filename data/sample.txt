@@ -1,0 +1,29 @@
+Retrieval Augmented Generation (RAG) combines search with large language models.
+It improves accuracy by retrieving relevant documents before answering.
+
+**RAG (Retrieval-Augmented Generation)** is a technique where an LLM **first retrieves relevant information from your own documents** and **then generates an answer grounded only in that data**, reducing hallucinations and improving accuracy.
+
+**How RAG works step-by-step (as in your project):**
+1️⃣ **Load documents** (PDF/TXT) and extract text
+2️⃣ **Split text into chunks** (small meaningful pieces)
+3️⃣ **Convert chunks to embeddings** (numerical vectors)
+4️⃣ **Store embeddings in a vector database** (FAISS)
+5️⃣ **User asks a question**
+6️⃣ **Retrieve top-k similar chunks** using vector similarity
+7️⃣ **Send retrieved context + question to Gemini**
+8️⃣ **Gemini generates a precise answer based only on retrieved text**
+
+**Why RAG is important:**
+
+* Uses **private/custom data** (LLMs don’t know your PDFs)
+* **Prevents hallucination**
+* **No retraining required**
+* Scales to large documents
+
+**In your code:**
+
+* `PyPDFLoader / TextLoader` → retrieval source
+* `RecursiveCharacterTextSplitter` → chunking
+* `GoogleGenerativeAIEmbeddings` → vectorization
+* `FAISS` → similarity search
+* `ChatGoogleGenerativeAI` → final answer generation
