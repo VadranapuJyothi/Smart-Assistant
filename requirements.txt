@@ -6,3 +6,6 @@ google-generativeai
 python-dotenv
 pypdf
 faiss-cpu
+pandas
+openpyxl
+sentence-transformers

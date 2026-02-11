@@ -1,27 +1,34 @@
-from langchain_community.document_loaders import PyPDFLoader
-from langchain_community.document_loaders import TextLoader
+import pandas as pd
 from langchain_google_genai import ChatGoogleGenerativeAI
 
-def summarize_file(path: str) -> str:
-    # Load document
-    if path.lower().endswith(".pdf"):
-        loader = PyPDFLoader(path)
-        docs = loader.load()
+
+def summarize_file(path):
+
+    # ---------- EXCEL ----------
+    if path.endswith((".xls", ".xlsx")):
+        df = pd.read_excel(path).fillna("")
+        text = df.to_string()
+
+    # ---------- PDF ----------
+    elif path.endswith(".pdf"):
+        from langchain_community.document_loaders import PyPDFLoader
+        pages = PyPDFLoader(path).load()
+        text = "\n".join(p.page_content for p in pages)
+
+    # ---------- TXT ----------
     else:
-        with open(path, "r", encoding="utf-8", errors="ignore") as f:
+        with open(path,"r",encoding="utf-8",errors="ignore") as f:
             text = f.read()
-        docs = [{"page_content": text}]
 
-    # Merge text
-    text = " ".join(d.page_content if hasattr(d, "page_content") else d["page_content"] for d in docs)
-
-    # Gemini LLM
-    llm = ChatGoogleGenerativeAI(model="models/gemini-2.5-flash")
+    llm = ChatGoogleGenerativeAI(
+        model="models/gemini-2.5-flash",
+        temperature=0.3
+    )
 
     prompt = f"""
-    Summarize the following document in exactly 5 bullet points:
+Summarize this into EXACTLY 5 bullet points:
 
-    {text}
-    """
+{text[:12000]}
+"""
 
     return llm.invoke(prompt).content
